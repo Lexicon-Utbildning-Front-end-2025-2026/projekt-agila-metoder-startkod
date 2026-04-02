@@ -1,24 +1,37 @@
-import type { ProductsResponse } from "./types";
+//Fetch
+import { getData } from "@/utils/fetchFunctions";
+//Interface
+import { ProductsResponse } from "@/types/types";
+//Components
+import AdminPanel from "@/components/ui/admin-panel";
+//import ProductGrid from "@/components/ui/product-grid";
+import Products, { ProdLen } from "@/components/GetProd";
+import ProductManagement from "@/components/ui/product-management";
+import ProductStats from "@/components/ui/product-stats";
+import SearchBar from "@/components/ui/search-bar";
 
-const API_URL = "http://localhost:4000";
+// Amount of fetched items
 const defaultLimit = "6";
+const API_URL = "http://localhost:4000";
 
+// Application
 export default async function Home() {
-  // we use the fetch() method to get the products from the API
-  // in this fetch we sort using _sort and _order and we limit the number of products using _limit
-  // we also use _expand to get the relational category data
-  // we can use the other destructed variables like page, total and so on to create pagination or show info
-  const { products, total, page, pages, limit }: ProductsResponse = await fetch(
-    `${API_URL}/products/?_limit=${defaultLimit}&_sort=id&_order=desc&_expand=category`,
-  ).then((res) => res.json());
+  const data: ProductsResponse = await getData(defaultLimit);
 
-
-console.log(products);
+  console.log(data);
 
   return (
     <main>
-      <h1>Products</h1>
-      <div>{products.map((product) => <h2 key={product.id}>{product.title} - {product.category?.name}</h2>)}</div>
+      <p>{ProdLen(data.products)}</p>
+      <div className="flex">
+        <AdminPanel />
+        <section>
+          <ProductManagement />
+          <ProductStats />
+          <SearchBar />
+          <Products />
+        </section>
+      </div>
     </main>
   );
 }
